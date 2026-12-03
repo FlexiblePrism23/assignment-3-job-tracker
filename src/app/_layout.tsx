@@ -1,5 +1,11 @@
 import { Stack } from "expo-router";
+import ApplicationProvider from "../context/ApplicationContext";
 
-export default function RootLayout() {
-  return <Stack />;
-}
+const RootLayout = () => {
+  return (
+    <ApplicationProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </ApplicationProvider>
+  );
+};
+export default RootLayout;

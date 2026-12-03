@@ -1,13 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Field from "./Field";
 import { applicationSchema, type ApplicationValues } from "../schemas/applicationSchema";
+import { useApplications } from "../context/ApplicationContext";
 
 const STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
 
 const ApplicationForm = () => {
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<ApplicationValues>({
+  const { addApplication } = useApplications();
+  const { control, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ApplicationValues>({
     resolver: zodResolver(applicationSchema),
     mode: "onSubmit",
     defaultValues: {
@@ -17,8 +19,14 @@ const ApplicationForm = () => {
     },
   });
 
-  const onSubmit = (values: ApplicationValues) => {
-    console.log(values);
+  const onSubmit = async (values: ApplicationValues) => {
+    const saved = await addApplication(values);
+    if (!saved) {
+      Alert.alert("Could not save", "Please try again. Your form has not been cleared.");
+      return;
+    }
+    reset();
+    Alert.alert("Application saved", "Your job application has been saved.");
   };
 
   return (
@@ -26,7 +34,6 @@ const ApplicationForm = () => {
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>Job Application</Text>
         <Text style={styles.intro}>Enter the details of your job application.</Text>
-
         <Controller
           control={control}
           name="company"
@@ -126,7 +133,7 @@ const ApplicationForm = () => {
                   ) : <View />
                 )}
               />
-              {/* Rule 6 */}
+
               <Controller control={control} name="offerAmount"
                 render={({ field: { value, onChange, onBlur } }) => (
                   field.value === "Offer" ? (
@@ -148,7 +155,6 @@ const ApplicationForm = () => {
           )}
         />
 
-        {/* Min Salary (optional)*/}
         <Controller
           control={control}
           name="salaryMin"
@@ -164,7 +170,7 @@ const ApplicationForm = () => {
             />
           )}
         />
-        {/* Max Salary (optional)*/}
+
         <Controller
           control={control}
           name="salaryMax"
@@ -180,7 +186,7 @@ const ApplicationForm = () => {
             />
           )}
         />
-        {/* Contact Email (optional)*/}
+
         <Controller
           control={control}
           name="contactEmail"
@@ -199,7 +205,6 @@ const ApplicationForm = () => {
           )}
         />
 
-        {/* Notes (optional)*/}
         <Controller
           control={control}
           name="notes"
@@ -216,6 +221,7 @@ const ApplicationForm = () => {
             />
           )}
         />
+
         <Pressable style={[styles.button, isSubmitting && styles.buttonOff]}
           disabled={isSubmitting} onPress={() => handleSubmit(onSubmit)()}>
           <Text style={styles.buttonText}>{isSubmitting ? "Saving..." : "Save Application"}</Text>
