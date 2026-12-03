@@ -1,16 +1,31 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import type { ApplicationValues } from "../schemas/applicationSchema";
-import { loadApplications, saveApplications, type Application } from "../storage/applicationStorage";
+import {
+  loadApplications,
+  saveApplications,
+  type Application,
+} from "../storage/applicationStorage";
 
 type ApplicationsValue = {
   applications: Application[];
   loading: boolean;
   loadError: string;
   addApplication: (values: ApplicationValues) => Promise<boolean>;
-  updateApplication: (id: string, values: ApplicationValues) => Promise<boolean>;
+  updateApplication: (
+    id: string,
+    values: ApplicationValues,
+  ) => Promise<boolean>;
   removeApplication: (id: string) => Promise<boolean>;
 };
-const ApplicationContext = createContext<ApplicationsValue | undefined>(undefined);
+const ApplicationContext = createContext<ApplicationsValue | undefined>(
+  undefined,
+);
 
 type Props = { children: ReactNode };
 const ApplicationProvider = ({ children }: Props) => {
@@ -26,13 +41,11 @@ const ApplicationProvider = ({ children }: Props) => {
       } catch (problem) {
         setLoadError("Could not load saved applications.");
       } finally {
-
         setLoading(false);
       }
     };
     load();
   }, []);
-
 
   const saveList = async (next: Application[]) => {
     if (loading || loadError.length > 0) return false;
@@ -53,7 +66,7 @@ const ApplicationProvider = ({ children }: Props) => {
 
   const updateApplication = async (id: string, values: ApplicationValues) => {
     const next = applications.map((application) =>
-      application.id === id ? { ...values, id: application.id } : application
+      application.id === id ? { ...values, id: application.id } : application,
     );
     return await saveList(next);
   };
@@ -64,7 +77,16 @@ const ApplicationProvider = ({ children }: Props) => {
   };
 
   return (
-    <ApplicationContext.Provider value={{ applications, loading, loadError, addApplication, updateApplication, removeApplication }}>
+    <ApplicationContext.Provider
+      value={{
+        applications,
+        loading,
+        loadError,
+        addApplication,
+        updateApplication,
+        removeApplication,
+      }}
+    >
       {children}
     </ApplicationContext.Provider>
   );
@@ -73,7 +95,9 @@ const ApplicationProvider = ({ children }: Props) => {
 export const useApplications = (): ApplicationsValue => {
   const value = useContext(ApplicationContext);
   if (value === undefined) {
-    throw new Error("useApplications was called outside an ApplicationProvider");
+    throw new Error(
+      "useApplications was called outside an ApplicationProvider",
+    );
   }
   return value;
 };
