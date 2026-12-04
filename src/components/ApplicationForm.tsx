@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   Alert,
@@ -16,15 +17,16 @@ import {
   applicationSchema,
   type ApplicationValues,
 } from "../schemas/applicationSchema";
+import type { Application } from "../storage/applicationStorage";
 import Field from "./Field";
 
 const STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
-
-const ApplicationForm = () => {
+type Props = { application?: Application };
+const ApplicationForm = ({ application }: Props) => {
   const router = useRouter();
-
-  const { addApplication } = useApplications();
-
+  const { addApplication, updateApplication, removeApplication } =
+    useApplications();
+  const [deleting, setDeleting] = useState(false);
   const {
     control,
     handleSubmit,
@@ -34,23 +36,27 @@ const ApplicationForm = () => {
 
     mode: "onSubmit",
 
-    defaultValues: {
-      company: "",
-      jobTitle: "",
-      location: "",
-      dateApplied: "",
-      status: "Applied",
-      salaryMin: "",
-      salaryMax: "",
-      interviewDate: "",
-      offerAmount: "",
-      contactEmail: "",
-      notes: "",
-    },
+    defaultValues: application
+      ? application
+      : {
+          company: "",
+          jobTitle: "",
+          location: "",
+          dateApplied: "",
+          status: "Applied",
+          salaryMin: "",
+          salaryMax: "",
+          interviewDate: "",
+          offerAmount: "",
+          contactEmail: "",
+          notes: "",
+        },
   });
 
   const onSubmit = async (values: ApplicationValues) => {
-    const saved = await addApplication(values);
+    const saved = application
+      ? await updateApplication(application.id, values)
+      : await addApplication(values);
     if (!saved) {
       Alert.alert(
         "Could not save",
@@ -59,6 +65,33 @@ const ApplicationForm = () => {
       return;
     }
     router.back();
+  };
+
+  const deleteApplication = async (id: string) => {
+    setDeleting(true);
+    const removed = await removeApplication(id);
+    setDeleting(false);
+
+    if (removed) {
+      router.back();
+    } else {
+      Alert.alert("Could not delete", "Please try again.");
+    }
+  };
+
+  const confirmDelete = () => {
+    if (!application) return;
+
+    const id = application.id;
+
+    Alert.alert("Delete application?", "This is permeranent.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => deleteApplication(id),
+      },
+    ]);
   };
 
   return (
@@ -70,7 +103,9 @@ const ApplicationForm = () => {
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.title}>Job Application</Text>
+        <Text style={styles.title}>
+          {application ? "Edit Job Application" : "Job Application"}
+        </Text>
         <Text style={styles.intro}>
           Enter the details of your job application.
         </Text>
@@ -85,7 +120,7 @@ const ApplicationForm = () => {
               onChangeText={onChange}
               onBlur={onBlur}
               error={errors.company?.message}
-              placeholder="e.g. Boston Dynamics"
+              placeholder="Boston Dynamics"
             />
           )}
         />
@@ -100,7 +135,7 @@ const ApplicationForm = () => {
               onChangeText={onChange}
               onBlur={onBlur}
               error={errors.jobTitle?.message}
-              placeholder="e.g. Robotics Engineer"
+              placeholder="Robotics Engineer"
             />
           )}
         />
@@ -115,7 +150,7 @@ const ApplicationForm = () => {
               onChangeText={onChange}
               onBlur={onBlur}
               error={errors.location?.message}
-              placeholder="e.g. Calgary or Remote"
+              placeholder="Calgary or Remote"
             />
           )}
         />
@@ -147,6 +182,8 @@ const ApplicationForm = () => {
                   <Pressable
                     key={s}
                     onPress={() => field.onChange(s)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: field.value === s }}
                     style={[
                       styles.option,
                       field.value === s && s === "Applied" && styles.applied,
@@ -215,7 +252,7 @@ const ApplicationForm = () => {
                       onChangeText={onChange}
                       onBlur={onBlur}
                       error={errors.offerAmount?.message}
-                      placeholder="e.g. 125000"
+                      placeholder="125000"
                       keyboardType="number-pad"
                     />
                   ) : errors.offerAmount?.message ? (
@@ -247,7 +284,7 @@ const ApplicationForm = () => {
               onChangeText={onChange}
               onBlur={onBlur}
               error={errors.salaryMin?.message}
-              placeholder="e.g. 100000"
+              placeholder="100000"
               keyboardType="number-pad"
             />
           )}
@@ -263,7 +300,7 @@ const ApplicationForm = () => {
               onChangeText={onChange}
               onBlur={onBlur}
               error={errors.salaryMax?.message}
-              placeholder="e.g. 150000"
+              placeholder="150000"
               keyboardType="number-pad"
             />
           )}
@@ -305,14 +342,30 @@ const ApplicationForm = () => {
         />
 
         <Pressable
-          style={[styles.button, isSubmitting && styles.buttonOff]}
-          disabled={isSubmitting}
+          style={[
+            styles.button,
+            (isSubmitting || deleting) && styles.buttonOff,
+          ]}
+          accessibilityRole="button"
+          disabled={isSubmitting || deleting}
           onPress={() => handleSubmit(onSubmit)()}
         >
           <Text style={styles.buttonText}>
             {isSubmitting ? "Saving..." : "Save Application"}
           </Text>
         </Pressable>
+        {application ? (
+          <Pressable
+            style={[styles.deleteButton, deleting && styles.buttonOff]}
+            accessibilityRole="button"
+            disabled={isSubmitting || deleting}
+            onPress={confirmDelete}
+          >
+            <Text style={styles.buttonText}>
+              {deleting ? "Deleting..." : "Delete Application"}
+            </Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -320,25 +373,25 @@ const ApplicationForm = () => {
 export default ApplicationForm;
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F8FAFC" },
+  screen: { flex: 1, backgroundColor: "#F6FBF7" },
   body: { padding: 16, gap: 16 },
-  title: { fontSize: 24, fontWeight: "bold", color: "#111827" },
+  title: { fontSize: 24, fontWeight: "bold", color: "#14532D" },
   intro: { fontSize: 14, color: "#6B7280" },
   statusSection: { gap: 10 },
-  label: { fontSize: 15, fontWeight: "600", color: "#111827" },
+  label: { fontSize: 15, fontWeight: "600", color: "#14532D" },
   statusRow: { flexDirection: "row", gap: 6 },
   option: {
     flex: 1,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#E1EBE3",
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 3,
     alignItems: "center",
   },
   optionText: { fontSize: 12, fontWeight: "600", color: "#374151" },
-  applied: { backgroundColor: "#2563EB" },
-  interview: { backgroundColor: "#B45309" },
-  offer: { backgroundColor: "#15803D" },
+  applied: { backgroundColor: "#15803D" },
+  interview: { backgroundColor: "#A16207" },
+  offer: { backgroundColor: "#14532D" },
   rejected: { backgroundColor: "#DC2626" },
   selectedText: { color: "#FFFFFF" },
   error: { color: "#DC2626", fontSize: 13 },
@@ -350,13 +403,19 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 6,
   },
-  clearText: { color: "#1D4ED8", fontSize: 14, fontWeight: "600" },
+  clearText: { color: "#15803D", fontSize: 14, fontWeight: "600" },
   button: {
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#15803D",
     borderRadius: 12,
     padding: 16,
     alignItems: "center",
   },
-  buttonOff: { backgroundColor: "#94A3B8" },
+  buttonOff: { backgroundColor: "#64786A" },
   buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  deleteButton: {
+    backgroundColor: "#B91C1C",
+    borderRadius: 12,
+    padding: 16,
+    alignItems: "center",
+  },
 });

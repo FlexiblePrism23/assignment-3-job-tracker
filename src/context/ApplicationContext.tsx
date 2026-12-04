@@ -63,7 +63,6 @@ const ApplicationProvider = ({ children }: Props) => {
     const next = [...applications, application];
     return await saveList(next);
   };
-
   const updateApplication = async (id: string, values: ApplicationValues) => {
     const next = applications.map((application) =>
       application.id === id ? { ...values, id: application.id } : application,

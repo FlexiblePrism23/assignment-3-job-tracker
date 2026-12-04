@@ -6,11 +6,10 @@ import { useApplications } from "../context/ApplicationContext";
 const Add = () => {
   const insets = useSafeAreaInsets();
   const { loading, loadError } = useApplications();
-
   if (loading)
     return (
       <View style={styles.centre}>
-        <ActivityIndicator color="#2563EB" size="large" />
+        <ActivityIndicator color="#15803D" size="large" />
       </View>
     );
   if (loadError.length > 0)
@@ -27,12 +26,12 @@ const Add = () => {
 };
 export default Add;
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F8FAFC" },
+  screen: { flex: 1, backgroundColor: "#F6FBF7" },
   centre: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#F6FBF7",
     padding: 16,
   },
   error: { color: "#DC2626", textAlign: "center" },

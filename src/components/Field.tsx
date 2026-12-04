@@ -14,7 +14,8 @@ const Field = ({ label, error, hint, ...rest }: Props) => {
 
       <TextInput
         style={[styles.input, error ? styles.inputBad : null]}
-        placeholderTextColor="#94A3B8"
+        accessibilityLabel={label}
+        placeholderTextColor="#64748B"
         {...rest}
       />
 
@@ -33,16 +34,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#111827",
+    color: "#14532D",
   },
   input: {
     backgroundColor: "#FFFFFF",
-    borderColor: "#E5E7EB",
+    borderColor: "#E1EBE3",
     borderWidth: 1,
     borderRadius: 12,
     padding: 14,
     fontSize: 16,
-    color: "#111827",
+    color: "#14532D",
   },
   inputBad: {
     borderColor: "#DC2626",

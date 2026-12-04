@@ -11,7 +11,6 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ApplicationCard from "../components/ApplicationCard";
 import { useApplications } from "../context/ApplicationContext";
-
 const STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
 const FILTERS = ["All", ...STATUSES];
 
@@ -20,18 +19,15 @@ const Index = () => {
   const insets = useSafeAreaInsets();
   const { applications, loading, loadError } = useApplications();
   const [filter, setFilter] = useState("All");
-
   const sorted = [...applications].sort((a, b) =>
     a.dateApplied < b.dateApplied ? 1 : a.dateApplied > b.dateApplied ? -1 : 0,
   );
-
   const visible =
     filter === "All" ? sorted : sorted.filter((item) => item.status === filter);
-
   if (loading)
     return (
       <View style={styles.centre}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#15803D" />
       </View>
     );
   if (loadError.length > 0)
@@ -51,16 +47,26 @@ const Index = () => {
       <View style={styles.header}>
         <Text style={styles.title}>Job Application Tracker</Text>
         <Text style={styles.subtitle}>
-          Keep track of your next opportunity.
+          Keep track of your job applications!
         </Text>
       </View>
-
-      <Pressable style={styles.add} onPress={() => router.push("/add")}>
+      <Pressable
+        style={styles.add}
+        accessibilityRole="button"
+        onPress={() => router.push("/add")}
+      >
         <Text style={styles.addText}>+ Add Application</Text>
       </Pressable>
       <FlatList
         data={visible}
-        renderItem={({ item }) => <ApplicationCard application={item} />}
+        renderItem={({ item }) => (
+          <ApplicationCard
+            application={item}
+            onPress={() =>
+              router.push({ pathname: "/edit/[id]", params: { id: item.id } })
+            }
+          />
+        )}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -99,6 +105,8 @@ const Index = () => {
                 <Pressable
                   key={status}
                   onPress={() => setFilter(status)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: filter === status }}
                   style={[
                     styles.filter,
                     filter === status && styles.filterSelected,
@@ -123,7 +131,7 @@ const Index = () => {
         ListEmptyComponent={
           <Text style={styles.empty}>
             {applications.length === 0
-              ? "No applications yet. Tap Add Application to get started."
+              ? "No applications yet. Tap '+ Add Application' at the top to create your applications."
               : "No applications match this filter."}
           </Text>
         }
@@ -133,20 +141,20 @@ const Index = () => {
 };
 export default Index;
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F8FAFC" },
+  screen: { flex: 1, backgroundColor: "#F6FBF7" },
   centre: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 16,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#F6FBF7",
   },
   error: { color: "#DC2626", fontSize: 16, textAlign: "center" },
-  header: { backgroundColor: "#1D4ED8", padding: 16, gap: 4 },
+  header: { backgroundColor: "#15803D", padding: 16, gap: 4 },
   title: { color: "#FFFFFF", fontSize: 23, fontWeight: "700" },
   subtitle: { color: "#FFFFFF", fontSize: 13 },
   add: {
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#15803D",
     padding: 14,
     marginHorizontal: 16,
     marginTop: 14,
@@ -156,7 +164,7 @@ const styles = StyleSheet.create({
   addText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   list: { padding: 16 },
   summary: { gap: 10, marginBottom: 14 },
-  heading: { fontSize: 16, fontWeight: "700", color: "#111827" },
+  heading: { fontSize: 16, fontWeight: "700", color: "#14532D" },
   row: { flexDirection: "row", gap: 4 },
   stat: {
     flex: 1,
@@ -165,20 +173,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 4,
   },
-  applied: { backgroundColor: "#2563EB" },
-  interview: { backgroundColor: "#B45309" },
-  offer: { backgroundColor: "#15803D" },
+  applied: { backgroundColor: "#15803D" },
+  interview: { backgroundColor: "#A16207" },
+  offer: { backgroundColor: "#14532D" },
   rejected: { backgroundColor: "#DC2626" },
   statNumber: { color: "#FFFFFF", fontSize: 20, fontWeight: "700" },
   statLabel: { color: "#FFFFFF", fontSize: 11, fontWeight: "600" },
   filter: {
     flex: 1,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#E1EBE3",
     paddingVertical: 12,
     alignItems: "center",
     borderRadius: 8,
   },
-  filterSelected: { backgroundColor: "#1D4ED8" },
+  filterSelected: { backgroundColor: "#15803D" },
   filterText: { fontSize: 11, color: "#374151", fontWeight: "600" },
   filterSelectedText: { color: "#FFFFFF" },
   subtle: { color: "#6B7280", fontSize: 13 },
